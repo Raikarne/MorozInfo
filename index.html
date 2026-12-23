@@ -89,7 +89,7 @@ input[type="text"], input[type="password"] { width: 100%; padding: 11px 14px; bo
             </svg>
             <span>МорозИнфо</span>
         </div>
-        <select id="citySelect" onchange="loadCityData()">
+        <select id="citySelect" onchange="loadCityData(true)">
             <option value="olenek" selected>с. Оленёк</option>
             <option value="yakutsk">г. Якутск</option>
             <option value="mirny">г. Мирный</option>
@@ -121,19 +121,17 @@ input[type="text"], input[type="password"] { width: 100%; padding: 11px 14px; bo
         <div class="message-box" id="notificationText">Формирование текста...</div>
         <button class="btn-primary" id="copyBtn" onclick="copyText()">📋 Скопировать текст для рассылки</button>
     </div>
-    <!-- Гостевая панель входа -->
     <div id="guestBar">
         <button class="btn-secondary" onclick="toggleLoginBox()">🔐 Вход для сотрудников метеостанции</button>
         <div class="card hidden" id="loginBox" style="margin-top: 12px;">
             <div style="font-weight: 700; margin-bottom: 6px;">Авторизация метеостанции</div>
-            <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;">Регистрация закрыта. Тестовый доступ: <b>meteo_agent01</b> / <b>0987654321</b></div>
+            <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;">Регистрация закрыта. Доступ: <b>meteo_agent01</b> / <b>0987654321</b></div>
             <input type="text" id="loginInput" placeholder="Логин метеостанции">
             <input type="password" id="passInput" placeholder="Пароль">
             <div id="loginError" class="hidden" style="color: #f87171; font-size: 0.85rem; margin-bottom: 10px;">❌ Неверный логин или пароль</div>
             <button class="btn-primary" onclick="doLogin()">Войти в панель управления</button>
         </div>
     </div>
-    <!-- Закрытая панель метеостанции -->
     <div class="card demo-panel hidden" id="stationPanel">
         <div class="demo-title">
             <span>📡 Пульт метеостанции (meteo_agent01)</span>
@@ -148,12 +146,14 @@ input[type="text"], input[type="password"] { width: 100%; padding: 11px 14px; bo
             <input type="range" id="simWind" min="0" max="10" value="0" oninput="agentEdit()">
         </div>
         <div style="display: flex; gap: 8px; margin-top: 14px;">
-            <button class="btn-primary" style="padding: 10px; font-size: 0.9rem;" onclick="publishOfficial()">✅ Зафиксировать в сводке</button>
+            <button class="btn-primary" id="publishBtn" style="padding: 10px; font-size: 0.9rem;" onclick="publishOfficial()">✅ Опубликовать для всех</button>
             <button class="btn-secondary" style="padding: 10px; font-size: 0.85rem;" onclick="resetToAuto()">🌐 Авто-API</button>
         </div>
     </div>
 </div>
 <script>
+const DB_URL = 'https://moroz-info-default-rtdb' + '.firebaseio.com';
+
 const CITIES = {
     olenek:    { name: 'с. Оленёк',  lat: 68.5047, lon: 112.4317, useWind: false, note: '' },
     yakutsk:   { name: 'г. Якутск',   lat: 62.0355, lon: 129.6755, useWind: true,  note: 'При ветре порог смягчается на 1 °C за каждый м/с (при 3–5 м/с отмена от −42 °C, −45 °C и −47 °C).' },
@@ -161,11 +161,9 @@ const CITIES = {
     udachny:   { name: 'г. Удачный',  lat: 66.4167, lon: 112.2833, useWind: true,  note: 'По приказу МРУО при ветре 3–5 м/с занятия отменяются при −43 °C (1–5 кл.), −46 °C (6–8 кл.) и −48 °C (9–11 кл.).' },
     neryungri: { name: 'г. Нерюнгри', lat: 56.6581, lon: 124.7250, useWind: false, note: 'Приказ об отмене издаёт директор каждой школы индивидуально по самой низкой температуре в городе на 06:00 утра.' }
 };
-let currentTemp = -45, currentWind = 0, currentShift = 1, currentCityKey = 'olenek', isOfficial = false;
+let currentTemp = -45, currentWind = 0, currentShift = 1, currentCityKey = 'olenek', isOfficial = false, isEditing = false;
 
-function toggleLoginBox() {
-    document.getElementById('loginBox').classList.toggle('hidden');
-}
+function toggleLoginBox() { document.getElementById('loginBox').classList.toggle('hidden'); }
 function doLogin() {
     const u = document.getElementById('loginInput').value.trim();
     const p = document.getElementById('passInput').value.trim();
@@ -179,6 +177,7 @@ function doLogin() {
 }
 function doLogout() {
     sessionStorage.removeItem('meteoAuth');
+    isEditing = false;
     updateAuthUI();
 }
 function updateAuthUI() {
@@ -199,24 +198,25 @@ function getGroups(cityKey, wind) {
     else if (cityKey === 'mirny' || cityKey === 'udachny') s = wind >= 3 ? 2 : (wind >= 1 ? 1 : 0);
     return [{ title: '1–5 классы', limit: -45 + s }, { title: '6–8 классы', limit: -48 + s }, { title: '9–11 классы', limit: -50 + s }];
 }
-async function loadCityData() {
+async function loadCityData(showLoader) {
     currentCityKey = document.getElementById('citySelect').value;
-    const saved = localStorage.getItem('meteo_data_' + currentCityKey);
-    if (saved) {
-        const parsed = JSON.parse(saved);
-        currentTemp = parsed.temp;
-        currentWind = parsed.wind;
-        isOfficial = true;
-        syncSliders();
-        renderUI();
-        return;
-    }
-    isOfficial = false;
+    if (showLoader) document.getElementById('sourceBadge').innerText = '⏳ Синхронизация...';
+    try {
+        const dbRes = await fetch(DB_URL + '/weather/' + currentCityKey + '.json');
+        const dbData = await dbRes.json();
+        if (dbData && typeof dbData.temp === 'number') {
+            currentTemp = dbData.temp;
+            currentWind = dbData.wind || 0;
+            isOfficial = true;
+            syncSliders();
+            renderUI();
+            return;
+        }
+    } catch (e) {}
     await fetchWeather();
 }
 async function fetchWeather() {
     const city = Object.assign({}, CITIES[currentCityKey]);
-    document.getElementById('sourceBadge').innerText = '⏳ Обновление...';
     try {
         const host = 'api.' + 'open-meteo.com';
         const res = await fetch('https://' + host + '/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon + '&current=temperature_2m,wind_speed_10m&wind_speed_unit=ms');
@@ -224,9 +224,7 @@ async function fetchWeather() {
         currentTemp = Math.round(data.current.temperature_2m);
         currentWind = Math.round(data.current.wind_speed_10m);
         isOfficial = false;
-    } catch (e) {
-        isOfficial = false;
-    }
+    } catch (e) { isOfficial = false; }
     syncSliders();
     renderUI();
 }
@@ -237,20 +235,36 @@ function syncSliders() {
     document.getElementById('simWindVal').innerText = currentWind + ' м/с';
 }
 function agentEdit() {
+    isEditing = true;
     currentTemp = parseInt(document.getElementById('simTemp').value);
     currentWind = parseInt(document.getElementById('simWind').value);
     isOfficial = true;
     syncSliders();
     renderUI();
 }
-function publishOfficial() {
-    localStorage.setItem('meteo_data_' + currentCityKey, JSON.stringify({ temp: currentTemp, wind: currentWind }));
-    isOfficial = true;
-    renderUI();
+async function publishOfficial() {
+    const btn = document.getElementById('publishBtn');
+    btn.innerText = '⏳ Отправка...';
+    try {
+        await fetch(DB_URL + '/weather/' + currentCityKey + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ temp: currentTemp, wind: currentWind, updatedAt: Date.now() })
+        });
+        isEditing = false;
+        isOfficial = true;
+        btn.innerText = '✅ Опубликовано для всех!';
+        setTimeout(function() { btn.innerText = '✅ Опубликовать для всех'; }, 2000);
+        renderUI();
+    } catch (e) {
+        btn.innerText = '❌ Ошибка сети';
+        setTimeout(function() { btn.innerText = '✅ Опубликовать для всех'; }, 2000);
+    }
 }
-function resetToAuto() {
-    localStorage.removeItem('meteo_data_' + currentCityKey);
-    fetchWeather();
+async function resetToAuto() {
+    isEditing = false;
+    await fetch(DB_URL + '/weather/' + currentCityKey + '.json', { method: 'DELETE' });
+    await fetchWeather();
 }
 function renderUI() {
     const city = Object.assign({}, CITIES[currentCityKey]);
@@ -295,8 +309,11 @@ function copyText() {
     btn.innerText = '✅ Скопировано!';
     setTimeout(function() { btn.innerText = '📋 Скопировать текст для рассылки'; }, 2000);
 }
+setInterval(function() {
+    if (!isEditing) loadCityData(false);
+}, 3000);
 updateAuthUI();
-loadCityData();
+loadCityData(true);
 </script>
 </body>
 </html>
