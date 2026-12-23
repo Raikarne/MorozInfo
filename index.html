@@ -5,16 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>МорозИнфо — Актированные дни</title>
 <style>
-:root {
-    --bg: linear-gradient(135deg, #091326 0%, #12284c 50%, #0a192f 100%);
-    --card: rgba(255, 255, 255, 0.07);
-    --border: rgba(255, 255, 255, 0.15);
-    --text: #f0f6fc;
-    --muted: #8b949e;
-    --accent: #38bdf8;
-    --green: #10b981;
-    --red: #ef4444;
-}
+:root { --bg: linear-gradient(135deg, #091326 0%, #12284c 50%, #0a192f 100%); --card: rgba(255,255,255,0.07); --border: rgba(255,255,255,0.15); --text: #f0f6fc; --muted: #8b949e; --accent: #38bdf8; --green: #10b981; --red: #ef4444; }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
 body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; display: flex; justify-content: center; }
 .container { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 16px; }
@@ -26,22 +17,22 @@ select option { background: #12284c; color: #fff; }
 .weather-hero { display: flex; justify-content: space-between; align-items: center; }
 .temp-big { font-size: 3.8rem; font-weight: 800; line-height: 1; color: var(--accent); }
 .weather-details { text-align: right; display: flex; flex-direction: column; gap: 6px; }
-.badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; background: rgba(56, 189, 248, 0.15); color: var(--accent); font-weight: 600; }
-.shift-toggle { display: flex; background: rgba(0, 0, 0, 0.25); padding: 4px; border-radius: 12px; margin-top: 16px; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; background: rgba(56,189,248,0.15); color: var(--accent); font-weight: 600; }
+.shift-toggle { display: flex; background: rgba(0,0,0,0.25); padding: 4px; border-radius: 12px; margin-top: 16px; }
 .shift-btn { flex: 1; padding: 8px; border: none; background: transparent; color: var(--muted); font-weight: 600; border-radius: 9px; cursor: pointer; }
 .shift-btn.active { background: var(--accent); color: #091326; }
 .classes-grid { display: flex; flex-direction: column; gap: 12px; }
 .class-card { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-radius: 16px; border: 1px solid var(--border); }
-.class-card.study { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); }
-.class-card.cancel { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.5); }
+.class-card.study { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.4); }
+.class-card.cancel { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.5); }
 .class-title { font-size: 1.15rem; font-weight: 700; }
 .class-sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
 .status-pill { padding: 6px 14px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; }
 .study .status-pill { background: var(--green); color: #042f2e; }
 .cancel .status-pill { background: var(--red); color: #fff; }
-.message-box { background: rgba(0, 0, 0, 0.3); padding: 14px; border-radius: 12px; font-size: 0.9rem; line-height: 1.45; color: #d1d5db; white-space: pre-line; margin-bottom: 12px; border: 1px dashed var(--border); }
+.message-box { background: rgba(0,0,0,0.3); padding: 14px; border-radius: 12px; font-size: 0.9rem; line-height: 1.45; color: #d1d5db; white-space: pre-line; margin-bottom: 12px; border: 1px dashed var(--border); }
 .btn-primary { width: 100%; padding: 14px; border-radius: 14px; border: none; background: var(--accent); color: #091326; font-weight: 700; font-size: 1rem; cursor: pointer; }
-.demo-panel { border: 1px dashed rgba(56, 189, 248, 0.4); }
+.demo-panel { border: 1px dashed rgba(56,189,248,0.4); }
 .demo-title { font-size: 0.85rem; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; font-weight: 700; }
 .slider-label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px; }
 input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
@@ -100,14 +91,11 @@ function setShift(shift, btn) {
     renderUI();
 }
 async function fetchWeather() {
-    const select = document.getElementById('citySelect');
-    const parts = select.value.split(',');
-    const lat = parts[0];
-    const lon = parts[1];
+    const parts = document.getElementById('citySelect').value.split(',');
     document.getElementById('sourceBadge').innerText = '⏳ Обновление...';
     try {
-        const apiUrl = 'https://api.' + 'https://open-meteo.com' + lat + '&longitude=' + lon + '&current=temperature_2m';
-        const res = await fetch(apiUrl);
+        const host = 'api.' + 'open-meteo.com';
+        const res = await fetch('https://' + host + '/v1/forecast?latitude=' + parts[0] + '&longitude=' + parts[1] + '&current=temperature_2m');
         const data = await res.json();
         currentTemp = Math.round(data.current.temperature_2m);
         document.getElementById('simTemp').value = currentTemp;
@@ -126,14 +114,10 @@ function simulateWeather() {
 }
 function renderUI() {
     document.getElementById('tempDisplay').innerText = currentTemp + '°C';
-    const now = new Date();
-    const dateStr = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' });
+    const dateStr = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' });
     document.getElementById('dateDisplay').innerText = 'Сегодня, ' + dateStr;
-    const groups = [
-        { title: '1–4 классы', limit: -48 },
-        { title: '5–8 классы', limit: -50 },
-        { title: '9–11 классы', limit: -52 }
-    ];
+    const groups = [{ title: '1–4 классы', limit: -48 }, { title: '5–8 классы', limit: -50 }];
+    if (currentShift === 1) groups.push({ title: '9–11 классы', limit: -52 });
     const container = document.getElementById('classesContainer');
     container.innerHTML = '';
     const cancelledList = [];
@@ -143,38 +127,24 @@ function renderUI() {
         if (cancel) cancelledList.push(g.title);
         const card = document.createElement('div');
         card.className = 'class-card ' + (cancel ? 'cancel' : 'study');
-        const left = document.createElement('div');
-        const titleEl = document.createElement('div');
-        titleEl.className = 'class-title';
-        titleEl.innerText = g.title;
-        const subEl = document.createElement('div');
-        subEl.className = 'class-sub';
-        subEl.innerText = cancel ? 'Дистанционное обучение (от ' + g.limit + '°C)' : 'Занятия в школе по расписанию';
-        left.appendChild(titleEl);
-        left.appendChild(subEl);
-        const pill = document.createElement('div');
-        pill.className = 'status-pill';
-        pill.innerText = cancel ? '🏠 Актированный' : '🎒 Учатся';
-        card.appendChild(left);
-        card.appendChild(pill);
+        card.innerHTML = '<div><div class="class-title">' + g.title + '</div><div class="class-sub">' + (cancel ? 'Дистанционное обучение (от ' + g.limit + '°C)' : 'Занятия в школе по расписанию') + '</div></div><div class="status-pill">' + (cancel ? '🏠 Актированный' : '🎒 Учатся') + '</div>';
         container.appendChild(card);
     }
-    const selectEl = document.getElementById('citySelect');
-    const cityName = selectEl.options[selectEl.selectedIndex].text;
-    let msg = '❄️ Внимание! ' + cityName + ' (' + dateStr + ', ' + currentShift + ' смена)\n';
-    msg += 'Температура воздуха: ' + currentTemp + ' °C.\n\n';
+    const sel = document.getElementById('citySelect');
+    const cityName = sel.options[sel.selectedIndex].text;
+    const allRange = currentShift === 1 ? '1–11' : '1–8';
+    let msg = '❄️ Внимание! ' + cityName + ' (' + dateStr + ', ' + currentShift + ' смена)\nТемпература воздуха: ' + currentTemp + ' °C.\n\n';
     if (cancelledList.length === 0) {
-        msg += '✅ Актированных дней нет. Все классы (1–11) учатся в очном режиме.';
-    } else if (cancelledList.length === 3) {
-        msg += '🚨 Объявляется актированный день для ВСЕХ учащихся (1–11 классы). Занятия проходят дистанционно.';
+        msg += '✅ Актированных дней нет. Все классы (' + allRange + ') учатся в очном режиме.';
+    } else if (cancelledList.length === groups.length) {
+        msg += '🚨 Объявляется актированный день для ВСЕХ учащихся ' + currentShift + ' смены (' + allRange + ' классы). Занятия проходят дистанционно.';
     } else {
         msg += '🚨 Объявляется актированный день для учащихся: ' + cancelledList.join(', ') + '.\nОстальные классы учатся в обычном режиме.';
     }
     document.getElementById('notificationText').innerText = msg;
 }
 function copyText() {
-    const text = document.getElementById('notificationText').innerText;
-    navigator.clipboard.writeText(text);
+    navigator.clipboard.writeText(document.getElementById('notificationText').innerText);
     const btn = document.getElementById('copyBtn');
     btn.innerText = '✅ Скопировано!';
     setTimeout(function() { btn.innerText = '📋 Скопировать текст для рассылки'; }, 2000);
