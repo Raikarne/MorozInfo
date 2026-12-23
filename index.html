@@ -11,7 +11,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20
 .container { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 16px; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .logo { font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
-.cat-logo { width: 52px; height: 52px; flex-shrink: 0; transition: 0.3s; }
+.cat-logo { width: 62px; height: 62px; flex-shrink: 0; transition: 0.3s; }
 @keyframes shiver { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 25% { transform: translate(-2px, 1px) rotate(-2deg); } 50% { transform: translate(2px, -1px) rotate(2deg); } 75% { transform: translate(-1px, -1px) rotate(-1deg); } }
 @keyframes breath { 0%, 100% { opacity: 0; transform: translate(0, 0) scale(0.6); } 50% { opacity: 0.85; transform: translate(-6px, 4px) scale(1.2); } }
 .cat-logo.freezing { animation: shiver 0.2s infinite; filter: drop-shadow(0 0 8px rgba(56,189,248,0.8)); }
@@ -51,47 +51,39 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 <body>
 <div class="container">
     <header>
-        <svg id="catMascot" class="cat-logo" viewBox="0 0 120 120">
-    <!-- Уши и кисточки -->
-    <path d="M28 50 L24 20 L48 36 Z" fill="#cbbba8" stroke="#64584c" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M92 50 L96 20 L72 36 Z" fill="#cbbba8" stroke="#64584c" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M29 44 L27 27 L42 37 Z" fill="#e6dccf"/>
-    <path d="M91 44 L93 27 L78 37 Z" fill="#e6dccf"/>
-    <path d="M24 20 L19 10 M24 20 L24 8 M24 20 L29 11 M96 20 L91 11 M96 20 L96 8 M96 20 L101 10" stroke="#64584c" stroke-width="2.5" stroke-linecap="round"/>
-    <!-- Голова и пушистые щёки -->
-    <path d="M28 45 Q60 32 92 45 L98 58 L91 63 L96 72 L84 77 L36 77 L24 72 L29 63 L22 58 Z" fill="#cbbba8" stroke="#64584c" stroke-width="3" stroke-linejoin="round"/>
-    <!-- Светлая мордочка -->
-    <ellipse cx="60" cy="65" rx="22" ry="13" fill="#e6dccf"/>
-    <!-- Бровки -->
-    <ellipse cx="45" cy="45" rx="4.5" ry="2.5" fill="none" stroke="#64584c" stroke-width="2"/>
-    <ellipse cx="75" cy="45" rx="4.5" ry="2.5" fill="none" stroke="#64584c" stroke-width="2"/>
-    <!-- Круглые очки и глаза -->
-    <line x1="25" y1="56" x2="34" y2="57" stroke="#334155" stroke-width="2.5"/>
-    <line x1="95" y1="56" x2="86" y2="57" stroke="#334155" stroke-width="2.5"/>
-    <circle cx="46" cy="57" r="11.5" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
-    <circle cx="74" cy="57" r="11.5" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
-    <line x1="57.5" y1="57" x2="62.5" y2="57" stroke="#334155" stroke-width="3"/>
-    <circle cx="46" cy="57" r="2.8" fill="#1e293b"/>
-    <circle cx="74" cy="57" r="2.8" fill="#1e293b"/>
-    <!-- Носик, рот и усы -->
-    <path d="M56 66 L64 66 L60 70 Z" fill="#64584c"/>
-    <path d="M52 72 Q56 75 60 72 Q64 75 68 72" fill="none" stroke="#64584c" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M23 64 L35 65 M21 69 L34 69 M97 64 L85 65 M99 69 L86 69" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
-    <!-- Красный клетчатый шарф -->
-    <path d="M31 76 Q60 81 89 76 Q93 88 86 98 Q60 104 34 98 Q27 88 31 76 Z" fill="#b93829" stroke="#64241d" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M45 78 L43 99 M60 79 L60 101 M75 78 L77 99 M30 88 Q60 93 90 88" stroke="#85261b" stroke-width="2.2" fill="none"/>
-    <!-- Иней при сильном морозе -->
-    <g class="frost-layer">
-        <path d="M24 20 L21 30 L28 28 L33 34 L38 29 Z M96 20 L99 30 L92 28 L87 34 L82 29 Z" fill="#e0f2fe" opacity="0.9"/>
-        <path d="M35 57 A11.5 11.5 0 0 1 57 57 Z M63 57 A11.5 11.5 0 0 1 85 57 Z" fill="#bae6fd" opacity="0.55"/>
-        <path d="M31 77 Q60 82 89 77 L87 82 Q60 86 33 82 Z" fill="#f0f9ff" opacity="0.85"/>
-    </g>
-    <!-- Пар изо рта -->
-    <g class="breath-puff" fill="#e0f2fe">
-        <circle cx="52" cy="74" r="3"/>
-        <circle cx="46" cy="77" r="4"/>
-    </g>
-</svg>
+        <div class="logo">
+            <svg id="catMascot" class="cat-logo" viewBox="0 0 120 120">
+                <path d="M28 50 L24 20 L48 36 Z" fill="#cbbba8" stroke="#64584c" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M92 50 L96 20 L72 36 Z" fill="#cbbba8" stroke="#64584c" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M29 44 L27 27 L42 37 Z" fill="#e6dccf"/>
+                <path d="M91 44 L93 27 L78 37 Z" fill="#e6dccf"/>
+                <path d="M24 20 L19 10 M24 20 L24 8 M24 20 L29 11 M96 20 L91 11 M96 20 L96 8 M96 20 L101 10" stroke="#64584c" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M28 45 Q60 32 92 45 L98 58 L91 63 L96 72 L84 77 L36 77 L24 72 L29 63 L22 58 Z" fill="#cbbba8" stroke="#64584c" stroke-width="3" stroke-linejoin="round"/>
+                <ellipse cx="60" cy="65" rx="22" ry="13" fill="#e6dccf"/>
+                <ellipse cx="45" cy="45" rx="4.5" ry="2.5" fill="none" stroke="#64584c" stroke-width="2"/>
+                <ellipse cx="75" cy="45" rx="4.5" ry="2.5" fill="none" stroke="#64584c" stroke-width="2"/>
+                <line x1="25" y1="56" x2="34" y2="57" stroke="#334155" stroke-width="2.5"/>
+                <line x1="95" y1="56" x2="86" y2="57" stroke="#334155" stroke-width="2.5"/>
+                <circle cx="46" cy="57" r="11.5" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+                <circle cx="74" cy="57" r="11.5" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+                <line x1="57.5" y1="57" x2="62.5" y2="57" stroke="#334155" stroke-width="3"/>
+                <circle cx="46" cy="57" r="2.8" fill="#1e293b"/>
+                <circle cx="74" cy="57" r="2.8" fill="#1e293b"/>
+                <path d="M56 66 L64 66 L60 70 Z" fill="#64584c"/>
+                <path d="M52 72 Q56 75 60 72 Q64 75 68 72" fill="none" stroke="#64584c" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M23 64 L35 65 M21 69 L34 69 M97 64 L85 65 M99 69 L86 69" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+                <path d="M31 76 Q60 81 89 76 Q93 88 86 98 Q60 104 34 98 Q27 88 31 76 Z" fill="#b93829" stroke="#64241d" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M45 78 L43 99 M60 79 L60 101 M75 78 L77 99 M30 88 Q60 93 90 88" stroke="#85261b" stroke-width="2.2" fill="none"/>
+                <g class="frost-layer">
+                    <path d="M24 20 L21 30 L28 28 L33 34 L38 29 Z M96 20 L99 30 L92 28 L87 34 L82 29 Z" fill="#e0f2fe" opacity="0.9"/>
+                    <path d="M35 57 A11.5 11.5 0 0 1 57 57 Z M63 57 A11.5 11.5 0 0 1 85 57 Z" fill="#bae6fd" opacity="0.55"/>
+                    <path d="M31 77 Q60 82 89 77 L87 82 Q60 86 33 82 Z" fill="#f0f9ff" opacity="0.85"/>
+                </g>
+                <g class="breath-puff" fill="#e0f2fe">
+                    <circle cx="52" cy="74" r="3"/>
+                    <circle cx="46" cy="77" r="4"/>
+                </g>
+            </svg>
             <span>МорозИнфо</span>
         </div>
         <select id="citySelect" onchange="fetchWeather()">
@@ -162,11 +154,12 @@ function getGroups(cityKey, wind) {
 }
 async function fetchWeather() {
     currentCityKey = document.getElementById('citySelect').value;
-    const city = CITIES[currentCityKey];
+    const city = CITIES.olenek;
+    const targetCity = Object.assign({}, CITIES[currentCityKey]);
     document.getElementById('sourceBadge').innerText = '⏳ Обновление...';
     try {
         const host = 'api.' + 'open-meteo.com';
-        const res = await fetch('https://' + host + '/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon + '&current=temperature_2m,wind_speed_10m&wind_speed_unit=ms');
+        const res = await fetch('https://' + host + '/v1/forecast?latitude=' + targetCity.lat + '&longitude=' + targetCity.lon + '&current=temperature_2m,wind_speed_10m&wind_speed_unit=ms');
         const data = await res.json();
         currentTemp = Math.round(data.current.temperature_2m);
         currentWind = Math.round(data.current.wind_speed_10m);
@@ -187,7 +180,7 @@ function simulateWeather() {
     renderUI();
 }
 function renderUI() {
-    const city = CITIES[currentCityKey];
+    const city = Object.assign({}, CITIES[currentCityKey]);
     document.getElementById('tempDisplay').innerText = currentTemp + '°C';
     document.getElementById('windDisplay').innerText = currentWind + ' м/с';
     document.getElementById('windRow').classList.toggle('hidden', !city.useWind);
@@ -199,20 +192,20 @@ function renderUI() {
     document.getElementById('dateDisplay').innerText = 'Сегодня, ' + dateStr;
     let groups = getGroups(currentCityKey, city.useWind ? currentWind : 0);
     document.getElementById('limitsSummary').innerText = 'Пороги: ' + groups.map(function(g) { return g.limit + '°'; }).join(' / ');
-    document.getElementById('catMascot').classList.toggle('freezing', currentTemp <= groups[0].limit);
+    const minLimit = groups.at(0).limit;
+    document.getElementById('catMascot').classList.toggle('freezing', currentTemp <= minLimit);
     if (currentShift === 2) groups = groups.slice(0, 2);
     const container = document.getElementById('classesContainer');
     container.innerHTML = '';
-    const cancelledList = [];
-    for (let i = 0; i < groups.length; i++) {
-        const g = groups[i];
+    const cancelledList = new Array();
+    groups.forEach(function(g) {
         const cancel = currentTemp <= g.limit;
         if (cancel) cancelledList.push(g.title);
         const card = document.createElement('div');
         card.className = 'class-card ' + (cancel ? 'cancel' : 'study');
         card.innerHTML = '<div><div class="class-title">' + g.title + '</div><div class="class-sub">' + (cancel ? 'Дистанционное обучение (от ' + g.limit + '°C)' : 'Занятия в школе (порог ' + g.limit + '°C)') + '</div></div><div class="status-pill">' + (cancel ? '🏠 Актированный' : '🎒 Учатся') + '</div>';
         container.appendChild(card);
-    }
+    });
     const allRange = currentShift === 1 ? '1–11' : '1–8';
     const windText = city.useWind ? ', ветер: ' + currentWind + ' м/с' : '';
     let msg = '❄️ Внимание! ' + city.name + ' (' + dateStr + ', ' + currentShift + ' смена)\nТемпература воздуха: ' + currentTemp + ' °C' + windText + '.\n\n';
