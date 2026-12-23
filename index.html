@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>МорозИнфо — Актированные дни</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #091326 0%, #12284c 50%, #0a192f 100%);
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --card-border: rgba(255, 255, 255, 0.15);
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+            --accent: #38bdf8;
+            --green: #10b981;
+            --green-bg: rgba(16, 185, 129, 0.15);
+            --red: #ef4444;
+            --red-bg: rgba(239, 68, 68, 0.18);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        select {
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+        }
+        select option {
+            background: #12284c;
+            color: #fff;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 20px;
+        }
+        .weather-hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .temp-big {
+            font-size: 3.8rem;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--accent);
+        }
+        .weather-details {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .shift-toggle {
+            display: flex;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 4px;
+            border-radius: 12px;
+            margin-top: 16px;
+        }
+        .shift-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .shift-btn.active {
+            background: var(--accent);
+            color: #091326;
+        }
+        .classes-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .class-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            transition: all 0.25s ease;
+        }
+        .class-card.study {
+            background: var(--green-bg);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+        .class-card.cancel {
+            background: var(--red-bg);
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+        .class-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        .class-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .status-pill {
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .study .status-pill {
+            background: var(--green);
+            color: #042f2e;
+        }
+        .cancel .status-pill {
+            background: var(--red);
+            color: #fff;
+        }
+        .message-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            color: #d1d5db;
+            white-space: pre-line;
+            margin-bottom: 12px;
+            border: 1px dashed var(--card-border);
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            background: var(--accent);
+            color: #091326;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .demo-panel {
+            border: 1px dashed rgba(56, 189, 248, 0.4);
+        }
+        .demo-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            margin-bottom: 12px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+        }
+        .slider-group {
+            margin-bottom: 10px;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="logo">❄️ МорозИнфо</div>
+        <select id="citySelect" onchange="fetchWeather()">
+            <option value="68.5047,112.4317,arctic">с. Оленёк (Арктика)</option>
+            <option value="62.0355,129.6755,central">г. Якутск</option>
+            <option value="62.5353,113.9611,central">г. Мирный</option>
+            <option value="66.4167,112.2833,arctic">г. Удачный</option>
+            <option value="56.6581,124.7250,central">г. Нерюнгри</option>
+        </select>
+    </header>
+    <div class="card">
+        <div class="weather-hero">
+            <div>
+                <div class="temp-big" id="tempDisplay">--°</div>
+                <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;" id="dateDisplay">Загрузка...</div>
+            </div>
+            <div class="weather-details">
+                <span class="badge" id="sourceBadge">🌐 Реальная погода</span>
+                <div>💨 Ветер: <strong id="windDisplay">-- м/с</strong></div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);" id="zoneDisplay">Нормы: Арктическая зона</div>
+            </div>
+        </div>
+        <div class="shift-toggle">
+            <button class="shift-btn active" onclick="setShift(1, this)">1 смена (утро)</button>
+            <button class="shift-btn" onclick="setShift(2, this)">2 смена (день)</button>
+        </div>
+    </div>
+    <div class="classes-grid" id="classesContainer"></div>
+    <div class="card">
+        <div style="font-weight: 700; margin-bottom: 10px;">📢 Готовое уведомление для чатов</div>
+        <div class="message-box" id="notificationText">Формирование текста...</div>
+        <button class="btn-primary" id="copyBtn" onclick="copyText()">📋 Скопировать текст для рассылки</button>
+    </div>
+    <div class="card demo-panel">
+        <div class="demo-title">
+            <span>🎛 Симулятор погоды (для жюри)</span>
+            <span style="cursor:pointer; text-decoration: underline;" onclick="fetchWeather()">Сбросить к реальной</span>
+        </div>
+        <div class="slider-group">
+            <div class="slider-label">
+                <span>Температура воздуха:</span>
+                <strong id="simTempVal">-45 °C</strong>
+            </div>
+            <input type="range" id="simTemp" min="-60" max="-20" value="-45" oninput="simulateWeather()">
+        </div>
+        <div class="slider-group" style="margin-bottom: 0;">
+            <div class="slider-label">
+                <span>Скорость ветра:</span>
+                <strong id="simWindVal">2 м/с</strong>
+            </div>
+            <input type="range" id="simWind" min="0" max="15" value="2" oninput="simulateWeather()">
+        </div>
+    </div>
+</div>
+<script>
+    let currentTemp = -45;
+    let currentWind = 2;
+    let currentShift = 1;
+    let currentZone = 'arctic';
+    const rules = {
+        central: {
+            g1_4:  [ {maxWind: 0, temp: -45}, {maxWind: 1, temp: -44}, {maxWind: 2, temp: -43}, {maxWind: 99, temp: -42} ],
+            g5_8:  [ {maxWind: 0, temp: -48}, {maxWind: 1, temp: -47}, {maxWind: 2, temp: -46}, {maxWind: 99, temp: -45} ],
+            g9_11: [ {maxWind: 0, temp: -50}, {maxWind: 1, temp: -49}, {maxWind: 2, temp: -48}, {maxWind: 99, temp: -47} ]
+        },
+        arctic: {
+            g1_4:  [ {maxWind: 0, temp: -48}, {maxWind: 2, temp: -46}, {maxWind: 4, temp: -44}, {maxWind: 99, temp: -42} ],
+            g5_8:  [ {maxWind: 0, temp: -51}, {maxWind: 2, temp: -49}, {maxWind: 4, temp: -47}, {maxWind: 99, temp: -45} ],
+g9_11: [ {maxWind: 0, temp: -53}, {maxWind: 2, temp: -51}, {maxWind: 4, temp: -49}, {maxWind: 99, temp: -47} ]
+}
+};
+function isCancelled(groupKey, temp, wind) {
+const groupRules = rules[currentZone][groupKey];
+for (let i = 0; i < groupRules.length; i++) {
+if (wind <= groupRules[i].maxWind) {
+return temp <= groupRules[i].temp;
+}
+}
+return false;
+}
+function setShift(shift, btn) {
+currentShift = shift;
+document.querySelectorAll('.shift-btn').forEach(function(b) {
+b.classList.remove('active');
+});
+btn.classList.add('active');
+renderUI();
+}
+async function fetchWeather() {
+const select = document.getElementById('citySelect');
+const parts = select.value.split(',');
+const lat = parts[0];
+const lon = parts[1];
+currentZone = parts[2];
+document.getElementById('zoneDisplay').innerText =
+currentZone === 'arctic' ? 'Нормы: Арктическая зона' : 'Нормы: Центральная зона';
+document.getElementById('sourceBadge').innerText = '⏳ Обновление...';
+try {
+const url = 'open-meteo.com' + lat + '&longitude=' + lon + '&current=temperature_2m,wind_speed_10m&wind_speed_unit=ms';
+const res = await fetch(url);
+const data = await res.json();
+currentTemp = Math.round(data.current.temperature_2m);
+currentWind = Math.round(data.current.wind_speed_10m);
+document.getElementById('simTemp').value = currentTemp;
+document.getElementById('simWind').value = currentWind;
+document.getElementById('simTempVal').innerText = currentTemp + ' °C';
+document.getElementById('simWindVal').innerText = currentWind + ' м/с';
+document.getElementById('sourceBadge').innerText = '🌐 Open-Meteo (Live)';
+} catch (e) {
+document.getElementById('sourceBadge').innerText = '⚠️ Офлайн-режим';
+}
+renderUI();
+}
+function simulateWeather() {
+currentTemp = parseInt(document.getElementById('simTemp').value);
+currentWind = parseInt(document.getElementById('simWind').value);
+document.getElementById('simTempVal').innerText = currentTemp + ' °C';
+document.getElementById('simWindVal').innerText = currentWind + ' м/с';
+document.getElementById('sourceBadge').innerText = '🎛 Ручная симуляция';
+renderUI();
+}
+function renderUI() {
+document.getElementById('tempDisplay').innerText = currentTemp + '°C';
+document.getElementById('windDisplay').innerText = currentWind + ' м/с';
+const now = new Date();
+const dateStr = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' });
+document.getElementById('dateDisplay').innerText = 'Сегодня, ' + dateStr;
+const groups = [
+{ key: 'g1_4', title: '1–4 классы' },
+{ key: 'g5_8', title: '5–8 классы' },
+{ key: 'g9_11', title: '9–11 классы' }
+];
+const container = document.getElementById('classesContainer');
+container.innerHTML = '';
+const cancelledList = [];
+groups.forEach(function(g) {
+const cancel = isCancelled(g.key, currentTemp, currentWind);
+if (cancel) cancelledList.push(g.title);
+const card = document.createElement('div');
+card.className = 'class-card ' + (cancel ? 'cancel' : 'study');
+const left = document.createElement('div');
+const titleEl = document.createElement('div');
+titleEl.className = 'class-title';
+titleEl.innerText = g.title;
+const subEl = document.createElement('div');
+subEl.className = 'class-sub';
+subEl.innerText = cancel ? 'Дистанционное обучение' : 'Занятия в школе по расписанию';
+left.appendChild(titleEl);
+left.appendChild(subEl);
+const pill = document.createElement('div');
+pill.className = 'status-pill';
+pill.innerText = cancel ? '🏠 Актированный' : '🎒 Учатся';
+card.appendChild(left);
+card.appendChild(pill);
+container.appendChild(card);
+});
+const selectEl = document.getElementById('citySelect');
+const cityName = selectEl.options[selectEl.selectedIndex].text.split(' (')[0];
+let msg = '❄️ Внимание! ' + cityName + ' (' + dateStr + ', ' + currentShift + ' смена)\n';
+msg += 'Температура воздуха: ' + currentTemp + ' °C, ветер: ' + currentWind + ' м/с.\n\n';
+if (cancelledList.length === 0) {
+msg += '✅ Актированных дней нет. Все классы (1–11) учатся в очном режиме.';
+} else if (cancelledList.length === 3) {
+msg += '🚨 Объявляется актированный день для ВСЕХ учащихся (1–11 классы). Занятия проходят дистанционно.';
+} else {
+msg += '🚨 Объявляется актированный день для учащихся: ' + cancelledList.join(', ') + '.\nОстальные классы учатся в обычном режиме.';
+}
+document.getElementById('notificationText').innerText = msg;
+}
+function copyText() {
+const text = document.getElementById('notificationText').innerText;
+navigator.clipboard.writeText(text);
+const btn = document.getElementById('copyBtn');
+btn.innerText = '✅ Скопировано!';
+setTimeout(function() { btn.innerText = '📋 Скопировать текст для рассылки'; }, 2000);
+}
+fetchWeather();
