@@ -18,6 +18,7 @@ select option { background: #12284c; color: #fff; }
 .temp-big { font-size: 3.8rem; font-weight: 800; line-height: 1; color: var(--accent); }
 .weather-details { text-align: right; display: flex; flex-direction: column; gap: 6px; }
 .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; background: rgba(56,189,248,0.15); color: var(--accent); font-weight: 600; }
+.note-box { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(56,189,248,0.1); border-left: 3px solid var(--accent); font-size: 0.83rem; color: #cbd5e1; line-height: 1.4; }
 .shift-toggle { display: flex; background: rgba(0,0,0,0.25); padding: 4px; border-radius: 12px; margin-top: 16px; }
 .shift-btn { flex: 1; padding: 8px; border: none; background: transparent; color: var(--muted); font-weight: 600; border-radius: 9px; cursor: pointer; }
 .shift-btn.active { background: var(--accent); color: #091326; }
@@ -36,6 +37,7 @@ select option { background: #12284c; color: #fff; }
 .demo-title { font-size: 0.85rem; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; font-weight: 700; }
 .slider-label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px; }
 input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.hidden { display: none !important; }
 </style>
 </head>
 <body>
@@ -43,11 +45,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
     <header>
         <div class="logo">❄️ МорозИнфо</div>
         <select id="citySelect" onchange="fetchWeather()">
-            <option value="68.5047,112.4317" selected>с. Оленёк</option>
-            <option value="62.0355,129.6755">г. Якутск</option>
-            <option value="62.5353,113.9611">г. Мирный</option>
-            <option value="66.4167,112.2833">г. Удачный</option>
-            <option value="56.6581,124.7250">г. Нерюнгри</option>
+            <option value="olenek" selected>с. Оленёк</option>
+            <option value="yakutsk">г. Якутск</option>
+            <option value="mirny">г. Мирный</option>
+            <option value="udachny">г. Удачный</option>
+            <option value="neryungri">г. Нерюнгри</option>
         </select>
     </header>
     <div class="card">
@@ -58,9 +60,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
             </div>
             <div class="weather-details">
                 <span class="badge" id="sourceBadge">🌐 Загрузка...</span>
-                <div style="font-size: 0.85rem; color: var(--muted);">Пороги: -48° / -50° / -52°</div>
+                <div id="windRow">💨 Ветер: <strong id="windDisplay">-- м/с</strong></div>
+                <div style="font-size: 0.85rem; color: var(--muted);" id="limitsSummary">Пороги: -48° / -50° / -52°</div>
             </div>
         </div>
+        <div class="note-box hidden" id="cityNote"></div>
         <div class="shift-toggle">
             <button class="shift-btn active" onclick="setShift(1, this)">1 смена (утро)</button>
             <button class="shift-btn" onclick="setShift(2, this)">2 смена (день)</button>
@@ -73,51 +77,79 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
         <button class="btn-primary" id="copyBtn" onclick="copyText()">📋 Скопировать текст для рассылки</button>
     </div>
     <div class="card demo-panel">
-        <div class="demo-title">🎛 Симулятор температуры (для жюри)</div>
-        <div class="slider-label">
-            <span>Температура воздуха:</span>
-            <strong id="simTempVal">-45 °C</strong>
+        <div class="demo-title">🎛 Симулятор погоды (для жюри)</div>
+        <div>
+            <div class="slider-label"><span>Температура воздуха:</span><strong id="simTempVal">-45 °C</strong></div>
+            <input type="range" id="simTemp" min="-60" max="-20" value="-45" oninput="simulateWeather()">
         </div>
-        <input type="range" id="simTemp" min="-60" max="-20" value="-45" oninput="simulateWeather()">
+        <div class="hidden" id="simWindGroup" style="margin-top: 14px;">
+            <div class="slider-label"><span>Скорость ветра:</span><strong id="simWindVal">0 м/с</strong></div>
+            <input type="range" id="simWind" min="0" max="10" value="0" oninput="simulateWeather()">
+        </div>
     </div>
 </div>
 <script>
-let currentTemp = -45;
-let currentShift = 1;
+const CITIES = {
+    olenek:    { name: 'с. Оленёк',  lat: 68.5047, lon: 112.4317, useWind: false, note: '' },
+    yakutsk:   { name: 'г. Якутск',   lat: 62.0355, lon: 129.6755, useWind: true,  note: 'При ветре порог смягчается на 1 °C за каждый м/с (при 3–5 м/с отмена от −42 °C, −45 °C и −47 °C).' },
+    mirny:     { name: 'г. Мирный',   lat: 62.5353, lon: 113.9611, useWind: true,  note: 'По приказу МРУО при ветре 3–5 м/с занятия отменяются при −43 °C (1–5 кл.), −46 °C (6–8 кл.) и −48 °C (9–11 кл.).' },
+    udachny:   { name: 'г. Удачный',  lat: 66.4167, lon: 112.2833, useWind: true,  note: 'По приказу МРУО при ветре 3–5 м/с занятия отменяются при −43 °C (1–5 кл.), −46 °C (6–8 кл.) и −48 °C (9–11 кл.).' },
+    neryungri: { name: 'г. Нерюнгри', lat: 56.6581, lon: 124.7250, useWind: false, note: 'Приказ об отмене издаёт директор каждой школы индивидуально по самой низкой температуре в городе на 06:00 утра.' }
+};
+let currentTemp = -45, currentWind = 0, currentShift = 1, currentCityKey = 'olenek';
 function setShift(shift, btn) {
     currentShift = shift;
     document.querySelectorAll('.shift-btn').forEach(function(b) { b.classList.remove('active'); });
     btn.classList.add('active');
     renderUI();
 }
+function getGroups(cityKey, wind) {
+    if (cityKey === 'olenek') return [{ title: '1–4 классы', limit: -48 }, { title: '5–8 классы', limit: -50 }, { title: '9–11 классы', limit: -52 }];
+    let s = 0;
+    if (cityKey === 'yakutsk') s = Math.min(wind, 5);
+    else if (cityKey === 'mirny' || cityKey === 'udachny') s = wind >= 3 ? 2 : (wind >= 1 ? 1 : 0);
+    return [{ title: '1–5 классы', limit: -45 + s }, { title: '6–8 классы', limit: -48 + s }, { title: '9–11 классы', limit: -50 + s }];
+}
 async function fetchWeather() {
-    const parts = document.getElementById('citySelect').value.split(',');
+    currentCityKey = document.getElementById('citySelect').value;
+    const city = CITIES[currentCityKey];
     document.getElementById('sourceBadge').innerText = '⏳ Обновление...';
     try {
         const host = 'api.' + 'open-meteo.com';
-        const res = await fetch('https://' + host + '/v1/forecast?latitude=' + parts[0] + '&longitude=' + parts[1] + '&current=temperature_2m');
+        const res = await fetch('https://' + host + '/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon + '&current=temperature_2m,wind_speed_10m&wind_speed_unit=ms');
         const data = await res.json();
         currentTemp = Math.round(data.current.temperature_2m);
+        currentWind = Math.round(data.current.wind_speed_10m);
         document.getElementById('simTemp').value = currentTemp;
+        document.getElementById('simWind').value = Math.min(currentWind, 10);
         document.getElementById('simTempVal').innerText = currentTemp + ' °C';
+        document.getElementById('simWindVal').innerText = currentWind + ' м/с';
         document.getElementById('sourceBadge').innerText = '🌐 Open-Meteo (Live)';
-    } catch (e) {
-        document.getElementById('sourceBadge').innerText = '⚠️ Офлайн-режим';
-    }
+    } catch (e) { document.getElementById('sourceBadge').innerText = '⚠️ Офлайн-режим'; }
     renderUI();
 }
 function simulateWeather() {
     currentTemp = parseInt(document.getElementById('simTemp').value);
+    currentWind = parseInt(document.getElementById('simWind').value);
     document.getElementById('simTempVal').innerText = currentTemp + ' °C';
+    document.getElementById('simWindVal').innerText = currentWind + ' м/с';
     document.getElementById('sourceBadge').innerText = '🎛 Ручная симуляция';
     renderUI();
 }
 function renderUI() {
+    const city = CITIES[currentCityKey];
     document.getElementById('tempDisplay').innerText = currentTemp + '°C';
+    document.getElementById('windDisplay').innerText = currentWind + ' м/с';
+    document.getElementById('windRow').classList.toggle('hidden', !city.useWind);
+    document.getElementById('simWindGroup').classList.toggle('hidden', !city.useWind);
+    const noteEl = document.getElementById('cityNote');
+    if (city.note) { noteEl.innerText = 'ℹ️ ' + city.note; noteEl.classList.remove('hidden'); }
+    else { noteEl.classList.add('hidden'); }
     const dateStr = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' });
     document.getElementById('dateDisplay').innerText = 'Сегодня, ' + dateStr;
-    const groups = [{ title: '1–4 классы', limit: -48 }, { title: '5–8 классы', limit: -50 }];
-    if (currentShift === 1) groups.push({ title: '9–11 классы', limit: -52 });
+    let groups = getGroups(currentCityKey, city.useWind ? currentWind : 0);
+    document.getElementById('limitsSummary').innerText = 'Пороги: ' + groups.map(function(g) { return g.limit + '°'; }).join(' / ');
+    if (currentShift === 2) groups = groups.slice(0, 2);
     const container = document.getElementById('classesContainer');
     container.innerHTML = '';
     const cancelledList = [];
@@ -127,20 +159,15 @@ function renderUI() {
         if (cancel) cancelledList.push(g.title);
         const card = document.createElement('div');
         card.className = 'class-card ' + (cancel ? 'cancel' : 'study');
-        card.innerHTML = '<div><div class="class-title">' + g.title + '</div><div class="class-sub">' + (cancel ? 'Дистанционное обучение (от ' + g.limit + '°C)' : 'Занятия в школе по расписанию') + '</div></div><div class="status-pill">' + (cancel ? '🏠 Актированный' : '🎒 Учатся') + '</div>';
+        card.innerHTML = '<div><div class="class-title">' + g.title + '</div><div class="class-sub">' + (cancel ? 'Дистанционное обучение (от ' + g.limit + '°C)' : 'Занятия в школе (порог ' + g.limit + '°C)') + '</div></div><div class="status-pill">' + (cancel ? '🏠 Актированный' : '🎒 Учатся') + '</div>';
         container.appendChild(card);
     }
-    const sel = document.getElementById('citySelect');
-    const cityName = sel.options[sel.selectedIndex].text;
     const allRange = currentShift === 1 ? '1–11' : '1–8';
-    let msg = '❄️ Внимание! ' + cityName + ' (' + dateStr + ', ' + currentShift + ' смена)\nТемпература воздуха: ' + currentTemp + ' °C.\n\n';
-    if (cancelledList.length === 0) {
-        msg += '✅ Актированных дней нет. Все классы (' + allRange + ') учатся в очном режиме.';
-    } else if (cancelledList.length === groups.length) {
-        msg += '🚨 Объявляется актированный день для ВСЕХ учащихся ' + currentShift + ' смены (' + allRange + ' классы). Занятия проходят дистанционно.';
-    } else {
-        msg += '🚨 Объявляется актированный день для учащихся: ' + cancelledList.join(', ') + '.\nОстальные классы учатся в обычном режиме.';
-    }
+    const windText = city.useWind ? ', ветер: ' + currentWind + ' м/с' : '';
+    let msg = '❄️ Внимание! ' + city.name + ' (' + dateStr + ', ' + currentShift + ' смена)\nТемпература воздуха: ' + currentTemp + ' °C' + windText + '.\n\n';
+    if (cancelledList.length === 0) msg += '✅ Актированных дней нет. Все классы (' + allRange + ') учатся в очном режиме.';
+    else if (cancelledList.length === groups.length) msg += '🚨 Объявляется актированный день для ВСЕХ учащихся ' + currentShift + ' смены (' + allRange + ' классы). Занятия проходят дистанционно.';
+    else msg += '🚨 Объявляется актированный день для учащихся: ' + cancelledList.join(', ') + '.\nОстальные классы учатся в обычном режиме.';
     document.getElementById('notificationText').innerText = msg;
 }
 function copyText() {
