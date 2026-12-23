@@ -51,32 +51,47 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 <body>
 <div class="container">
     <header>
-        <div class="logo">
-            <svg id="catMascot" class="cat-logo" viewBox="0 0 100 100">
-                <path d="M22 36 L25 14 L42 26 Q50 24 58 26 L75 14 L78 36 Q86 48 80 62 L20 62 Q14 48 22 36 Z" fill="#e2e8f0" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M25 14 L20 7 M25 14 L25 6 M25 14 L30 8 M75 14 L70 8 M75 14 L75 6 M75 14 L80 7" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
-                <ellipse cx="40" cy="34" rx="4" ry="2.5" fill="none" stroke="#475569" stroke-width="2"/>
-                <ellipse cx="60" cy="34" rx="4" ry="2.5" fill="none" stroke="#475569" stroke-width="2"/>
-                <circle cx="38" cy="46" r="10" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
-                <circle cx="62" cy="46" r="10" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
-                <line x1="48" y1="46" x2="52" y2="46" stroke="#1e293b" stroke-width="3"/>
-                <circle cx="38" cy="46" r="3" fill="#0f172a"/>
-                <circle cx="62" cy="46" r="3" fill="#0f172a"/>
-                <path d="M18 48 L26 49 M18 53 L26 53 M82 48 L74 49 M82 53 L74 53" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
-                <polygon points="47,55 53,55 50,59" fill="#38bdf8"/>
-                <path d="M43 61 Q46.5 64 50 61 Q53.5 64 57 61" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-                <path d="M22 62 Q50 67 78 62 L74 84 Q50 93 26 84 Z" fill="#0284c7" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
-                <path d="M38 64 L36 86 M50 65 L50 88 M62 64 L64 86 M25 74 Q50 80 75 74" stroke="#bae6fd" stroke-width="2" fill="none"/>
-                <g class="frost-layer">
-                    <path d="M28 46 A10 10 0 0 1 48 46 Z" fill="#bae6fd" opacity="0.65"/>
-                    <path d="M52 46 A10 10 0 0 1 72 46 Z" fill="#bae6fd" opacity="0.65"/>
-                    <path d="M22 36 L25 14 L34 21 M78 36 L75 14 L66 21" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
-                </g>
-                <g class="breath-puff" fill="#e0f2fe">
-                    <circle cx="43" cy="63" r="3"/>
-                    <circle cx="38" cy="66" r="4"/>
-                </g>
-            </svg>
+        <svg id="catMascot" class="cat-logo" viewBox="0 0 120 120">
+    <!-- Уши и кисточки -->
+    <path d="M28 50 L24 20 L48 36 Z" fill="#cbbba8" stroke="#64584c" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M92 50 L96 20 L72 36 Z" fill="#cbbba8" stroke="#64584c" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M29 44 L27 27 L42 37 Z" fill="#e6dccf"/>
+    <path d="M91 44 L93 27 L78 37 Z" fill="#e6dccf"/>
+    <path d="M24 20 L19 10 M24 20 L24 8 M24 20 L29 11 M96 20 L91 11 M96 20 L96 8 M96 20 L101 10" stroke="#64584c" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Голова и пушистые щёки -->
+    <path d="M28 45 Q60 32 92 45 L98 58 L91 63 L96 72 L84 77 L36 77 L24 72 L29 63 L22 58 Z" fill="#cbbba8" stroke="#64584c" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Светлая мордочка -->
+    <ellipse cx="60" cy="65" rx="22" ry="13" fill="#e6dccf"/>
+    <!-- Бровки -->
+    <ellipse cx="45" cy="45" rx="4.5" ry="2.5" fill="none" stroke="#64584c" stroke-width="2"/>
+    <ellipse cx="75" cy="45" rx="4.5" ry="2.5" fill="none" stroke="#64584c" stroke-width="2"/>
+    <!-- Круглые очки и глаза -->
+    <line x1="25" y1="56" x2="34" y2="57" stroke="#334155" stroke-width="2.5"/>
+    <line x1="95" y1="56" x2="86" y2="57" stroke="#334155" stroke-width="2.5"/>
+    <circle cx="46" cy="57" r="11.5" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+    <circle cx="74" cy="57" r="11.5" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+    <line x1="57.5" y1="57" x2="62.5" y2="57" stroke="#334155" stroke-width="3"/>
+    <circle cx="46" cy="57" r="2.8" fill="#1e293b"/>
+    <circle cx="74" cy="57" r="2.8" fill="#1e293b"/>
+    <!-- Носик, рот и усы -->
+    <path d="M56 66 L64 66 L60 70 Z" fill="#64584c"/>
+    <path d="M52 72 Q56 75 60 72 Q64 75 68 72" fill="none" stroke="#64584c" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M23 64 L35 65 M21 69 L34 69 M97 64 L85 65 M99 69 L86 69" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <!-- Красный клетчатый шарф -->
+    <path d="M31 76 Q60 81 89 76 Q93 88 86 98 Q60 104 34 98 Q27 88 31 76 Z" fill="#b93829" stroke="#64241d" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M45 78 L43 99 M60 79 L60 101 M75 78 L77 99 M30 88 Q60 93 90 88" stroke="#85261b" stroke-width="2.2" fill="none"/>
+    <!-- Иней при сильном морозе -->
+    <g class="frost-layer">
+        <path d="M24 20 L21 30 L28 28 L33 34 L38 29 Z M96 20 L99 30 L92 28 L87 34 L82 29 Z" fill="#e0f2fe" opacity="0.9"/>
+        <path d="M35 57 A11.5 11.5 0 0 1 57 57 Z M63 57 A11.5 11.5 0 0 1 85 57 Z" fill="#bae6fd" opacity="0.55"/>
+        <path d="M31 77 Q60 82 89 77 L87 82 Q60 86 33 82 Z" fill="#f0f9ff" opacity="0.85"/>
+    </g>
+    <!-- Пар изо рта -->
+    <g class="breath-puff" fill="#e0f2fe">
+        <circle cx="52" cy="74" r="3"/>
+        <circle cx="46" cy="77" r="4"/>
+    </g>
+</svg>
             <span>МорозИнфо</span>
         </div>
         <select id="citySelect" onchange="fetchWeather()">
