@@ -26,6 +26,7 @@ select option { background: #12284c; color: #fff; }
 .temp-big { font-size: 3.8rem; font-weight: 800; line-height: 1; color: var(--accent); }
 .weather-details { text-align: right; display: flex; flex-direction: column; gap: 6px; }
 .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; background: rgba(56,189,248,0.15); color: var(--accent); font-weight: 600; }
+.badge.official { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
 .note-box { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(56,189,248,0.1); border-left: 3px solid var(--accent); font-size: 0.83rem; color: #cbd5e1; line-height: 1.4; }
 .shift-toggle { display: flex; background: rgba(0,0,0,0.25); padding: 4px; border-radius: 12px; margin-top: 16px; }
 .shift-btn { flex: 1; padding: 8px; border: none; background: transparent; color: var(--muted); font-weight: 600; border-radius: 9px; cursor: pointer; }
@@ -41,10 +42,12 @@ select option { background: #12284c; color: #fff; }
 .cancel .status-pill { background: var(--red); color: #fff; }
 .message-box { background: rgba(0,0,0,0.3); padding: 14px; border-radius: 12px; font-size: 0.9rem; line-height: 1.45; color: #d1d5db; white-space: pre-line; margin-bottom: 12px; border: 1px dashed var(--border); }
 .btn-primary { width: 100%; padding: 14px; border-radius: 14px; border: none; background: var(--accent); color: #091326; font-weight: 700; font-size: 1rem; cursor: pointer; }
-.demo-panel { border: 1px dashed rgba(56,189,248,0.4); }
-.demo-title { font-size: 0.85rem; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; font-weight: 700; }
+.btn-secondary { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--text); font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+.demo-panel { border: 1px solid rgba(16,185,129,0.45); background: rgba(16,185,129,0.06); }
+.demo-title { font-size: 0.85rem; text-transform: uppercase; color: #34d399; margin-bottom: 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
 .slider-label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px; }
 input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="password"] { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: rgba(0,0,0,0.35); color: #fff; font-size: 0.95rem; margin-bottom: 10px; outline: none; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -86,7 +89,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
             </svg>
             <span>МорозИнфо</span>
         </div>
-        <select id="citySelect" onchange="fetchWeather()">
+        <select id="citySelect" onchange="loadCityData()">
             <option value="olenek" selected>с. Оленёк</option>
             <option value="yakutsk">г. Якутск</option>
             <option value="mirny">г. Мирный</option>
@@ -118,15 +121,35 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
         <div class="message-box" id="notificationText">Формирование текста...</div>
         <button class="btn-primary" id="copyBtn" onclick="copyText()">📋 Скопировать текст для рассылки</button>
     </div>
-    <div class="card demo-panel">
-        <div class="demo-title">🎛 Симулятор погоды (для жюри)</div>
+    <!-- Гостевая панель входа -->
+    <div id="guestBar">
+        <button class="btn-secondary" onclick="toggleLoginBox()">🔐 Вход для сотрудников метеостанции</button>
+        <div class="card hidden" id="loginBox" style="margin-top: 12px;">
+            <div style="font-weight: 700; margin-bottom: 6px;">Авторизация метеостанции</div>
+            <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;">Регистрация закрыта. Тестовый доступ: <b>meteo_agent01</b> / <b>0987654321</b></div>
+            <input type="text" id="loginInput" placeholder="Логин метеостанции">
+            <input type="password" id="passInput" placeholder="Пароль">
+            <div id="loginError" class="hidden" style="color: #f87171; font-size: 0.85rem; margin-bottom: 10px;">❌ Неверный логин или пароль</div>
+            <button class="btn-primary" onclick="doLogin()">Войти в панель управления</button>
+        </div>
+    </div>
+    <!-- Закрытая панель метеостанции -->
+    <div class="card demo-panel hidden" id="stationPanel">
+        <div class="demo-title">
+            <span>📡 Пульт метеостанции (meteo_agent01)</span>
+            <button onclick="doLogout()" style="background:none; border:none; color:#f87171; cursor:pointer; font-weight:700; font-size:0.8rem;">Выйти</button>
+        </div>
         <div>
-            <div class="slider-label"><span>Температура воздуха:</span><strong id="simTempVal">-45 °C</strong></div>
-            <input type="range" id="simTemp" min="-60" max="-20" value="-45" oninput="simulateWeather()">
+            <div class="slider-label"><span>Отметить температуру:</span><strong id="simTempVal">-45 °C</strong></div>
+            <input type="range" id="simTemp" min="-60" max="-20" value="-45" oninput="agentEdit()">
         </div>
         <div class="hidden" id="simWindGroup" style="margin-top: 14px;">
-            <div class="slider-label"><span>Скорость ветра:</span><strong id="simWindVal">0 м/с</strong></div>
-            <input type="range" id="simWind" min="0" max="10" value="0" oninput="simulateWeather()">
+            <div class="slider-label"><span>Отметить скорость ветра:</span><strong id="simWindVal">0 м/с</strong></div>
+            <input type="range" id="simWind" min="0" max="10" value="0" oninput="agentEdit()">
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 14px;">
+            <button class="btn-primary" style="padding: 10px; font-size: 0.9rem;" onclick="publishOfficial()">✅ Зафиксировать в сводке</button>
+            <button class="btn-secondary" style="padding: 10px; font-size: 0.85rem;" onclick="resetToAuto()">🌐 Авто-API</button>
         </div>
     </div>
 </div>
@@ -138,7 +161,31 @@ const CITIES = {
     udachny:   { name: 'г. Удачный',  lat: 66.4167, lon: 112.2833, useWind: true,  note: 'По приказу МРУО при ветре 3–5 м/с занятия отменяются при −43 °C (1–5 кл.), −46 °C (6–8 кл.) и −48 °C (9–11 кл.).' },
     neryungri: { name: 'г. Нерюнгри', lat: 56.6581, lon: 124.7250, useWind: false, note: 'Приказ об отмене издаёт директор каждой школы индивидуально по самой низкой температуре в городе на 06:00 утра.' }
 };
-let currentTemp = -45, currentWind = 0, currentShift = 1, currentCityKey = 'olenek';
+let currentTemp = -45, currentWind = 0, currentShift = 1, currentCityKey = 'olenek', isOfficial = false;
+
+function toggleLoginBox() {
+    document.getElementById('loginBox').classList.toggle('hidden');
+}
+function doLogin() {
+    const u = document.getElementById('loginInput').value.trim();
+    const p = document.getElementById('passInput').value.trim();
+    if (u === 'meteo_agent01' && p === '0987654321') {
+        sessionStorage.setItem('meteoAuth', '1');
+        document.getElementById('loginError').classList.add('hidden');
+        updateAuthUI();
+    } else {
+        document.getElementById('loginError').classList.remove('hidden');
+    }
+}
+function doLogout() {
+    sessionStorage.removeItem('meteoAuth');
+    updateAuthUI();
+}
+function updateAuthUI() {
+    const auth = sessionStorage.getItem('meteoAuth') === '1';
+    document.getElementById('guestBar').classList.toggle('hidden', auth);
+    document.getElementById('stationPanel').classList.toggle('hidden', !auth);
+}
 function setShift(shift, btn) {
     currentShift = shift;
     document.querySelectorAll('.shift-btn').forEach(function(b) { b.classList.remove('active'); });
@@ -152,32 +199,58 @@ function getGroups(cityKey, wind) {
     else if (cityKey === 'mirny' || cityKey === 'udachny') s = wind >= 3 ? 2 : (wind >= 1 ? 1 : 0);
     return [{ title: '1–5 классы', limit: -45 + s }, { title: '6–8 классы', limit: -48 + s }, { title: '9–11 классы', limit: -50 + s }];
 }
-async function fetchWeather() {
+async function loadCityData() {
     currentCityKey = document.getElementById('citySelect').value;
-    const city = CITIES.olenek;
-    const targetCity = Object.assign({}, CITIES[currentCityKey]);
+    const saved = localStorage.getItem('meteo_data_' + currentCityKey);
+    if (saved) {
+        const parsed = JSON.parse(saved);
+        currentTemp = parsed.temp;
+        currentWind = parsed.wind;
+        isOfficial = true;
+        syncSliders();
+        renderUI();
+        return;
+    }
+    isOfficial = false;
+    await fetchWeather();
+}
+async function fetchWeather() {
+    const city = Object.assign({}, CITIES[currentCityKey]);
     document.getElementById('sourceBadge').innerText = '⏳ Обновление...';
     try {
         const host = 'api.' + 'open-meteo.com';
-        const res = await fetch('https://' + host + '/v1/forecast?latitude=' + targetCity.lat + '&longitude=' + targetCity.lon + '&current=temperature_2m,wind_speed_10m&wind_speed_unit=ms');
+        const res = await fetch('https://' + host + '/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon + '&current=temperature_2m,wind_speed_10m&wind_speed_unit=ms');
         const data = await res.json();
         currentTemp = Math.round(data.current.temperature_2m);
         currentWind = Math.round(data.current.wind_speed_10m);
-        document.getElementById('simTemp').value = currentTemp;
-        document.getElementById('simWind').value = Math.min(currentWind, 10);
-        document.getElementById('simTempVal').innerText = currentTemp + ' °C';
-        document.getElementById('simWindVal').innerText = currentWind + ' м/с';
-        document.getElementById('sourceBadge').innerText = '🌐 Open-Meteo (Live)';
-    } catch (e) { document.getElementById('sourceBadge').innerText = '⚠️ Офлайн-режим'; }
+        isOfficial = false;
+    } catch (e) {
+        isOfficial = false;
+    }
+    syncSliders();
     renderUI();
 }
-function simulateWeather() {
-    currentTemp = parseInt(document.getElementById('simTemp').value);
-    currentWind = parseInt(document.getElementById('simWind').value);
+function syncSliders() {
+    document.getElementById('simTemp').value = currentTemp;
+    document.getElementById('simWind').value = Math.min(currentWind, 10);
     document.getElementById('simTempVal').innerText = currentTemp + ' °C';
     document.getElementById('simWindVal').innerText = currentWind + ' м/с';
-    document.getElementById('sourceBadge').innerText = '🎛 Ручная симуляция';
+}
+function agentEdit() {
+    currentTemp = parseInt(document.getElementById('simTemp').value);
+    currentWind = parseInt(document.getElementById('simWind').value);
+    isOfficial = true;
+    syncSliders();
     renderUI();
+}
+function publishOfficial() {
+    localStorage.setItem('meteo_data_' + currentCityKey, JSON.stringify({ temp: currentTemp, wind: currentWind }));
+    isOfficial = true;
+    renderUI();
+}
+function resetToAuto() {
+    localStorage.removeItem('meteo_data_' + currentCityKey);
+    fetchWeather();
 }
 function renderUI() {
     const city = Object.assign({}, CITIES[currentCityKey]);
@@ -185,6 +258,9 @@ function renderUI() {
     document.getElementById('windDisplay').innerText = currentWind + ' м/с';
     document.getElementById('windRow').classList.toggle('hidden', !city.useWind);
     document.getElementById('simWindGroup').classList.toggle('hidden', !city.useWind);
+    const badge = document.getElementById('sourceBadge');
+    badge.innerText = isOfficial ? '📡 Данные метеостанции' : '🌐 Open-Meteo (Авто)';
+    badge.classList.toggle('official', isOfficial);
     const noteEl = document.getElementById('cityNote');
     if (city.note) { noteEl.innerText = 'ℹ️ ' + city.note; noteEl.classList.remove('hidden'); }
     else { noteEl.classList.add('hidden'); }
@@ -192,8 +268,7 @@ function renderUI() {
     document.getElementById('dateDisplay').innerText = 'Сегодня, ' + dateStr;
     let groups = getGroups(currentCityKey, city.useWind ? currentWind : 0);
     document.getElementById('limitsSummary').innerText = 'Пороги: ' + groups.map(function(g) { return g.limit + '°'; }).join(' / ');
-    const minLimit = groups.at(0).limit;
-    document.getElementById('catMascot').classList.toggle('freezing', currentTemp <= minLimit);
+    document.getElementById('catMascot').classList.toggle('freezing', currentTemp <= groups.at(0).limit);
     if (currentShift === 2) groups = groups.slice(0, 2);
     const container = document.getElementById('classesContainer');
     container.innerHTML = '';
@@ -220,7 +295,8 @@ function copyText() {
     btn.innerText = '✅ Скопировано!';
     setTimeout(function() { btn.innerText = '📋 Скопировать текст для рассылки'; }, 2000);
 }
-fetchWeather();
+updateAuthUI();
+loadCityData();
 </script>
 </body>
 </html>
